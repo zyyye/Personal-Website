@@ -54,15 +54,11 @@ const facts = [
         <a class="pixel-button pixel-button--quiet" href={profile.linkedin} rel="me">
           LinkedIn
         </a>
-        <button
-          type="button"
-          class="pixel-button pixel-button--quiet hero__pause"
-          data-motion-toggle
-          aria-pressed="false"
-          hidden
-        >
-          Pause motion
-        </button>
+        {profile.github && (
+          <a class="pixel-button pixel-button--quiet" href={profile.github} rel="me">
+            GitHub
+          </a>
+        )}
       </p>
     </div>
 
@@ -130,7 +126,7 @@ const facts = [
       font-size: 56px;
     }
   }
-  /* The name's loop runs only while src/scripts/motion.ts offers the pause button. */
+  /* The name's loop runs only while src/scripts/motion.ts offers the taskbar's Motion key. */
   :global(html[data-motion='on']) .hero__name {
     animation: name-depth 2.4s steps(1, end) infinite;
   }
@@ -152,10 +148,6 @@ const facts = [
         7px 7px 0 var(--color-accent-deep),
         14px 14px 0 var(--color-shadow);
     }
-  }
-  .hero__pause[aria-pressed='true'] {
-    color: var(--color-bg);
-    background: var(--color-accent);
   }
   @media (min-width: 64rem) {
     .hero__name {

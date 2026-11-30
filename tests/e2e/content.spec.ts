@@ -33,6 +33,22 @@ test('the photo has alt text and its size reserved', async ({ page }) => {
   await expect(img).toHaveAttribute('height', '500');
 });
 
+test('home page: LinkedIn and GitHub buttons sit side by side and link to the profiles', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const actions = page.locator('#hero .hero__actions');
+  await expect(actions.getByRole('link')).toHaveText(['See my work', 'LinkedIn', 'GitHub']);
+  await expect(actions.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
+    'href',
+    'https://github.com/zyyye',
+  );
+  await expect(actions.getByRole('link', { name: 'GitHub' })).toHaveClass(
+    (await actions.getByRole('link', { name: 'LinkedIn' }).getAttribute('class'))!,
+  );
+  await expect(actions.getByRole('button')).toHaveCount(0);
+});
+
 test('the CV link is hidden while the CV is not ready', async ({ page }) => {
   await page.goto('/');
   await expect(page.locator('a[href$=".pdf"]')).toHaveCount(0);

@@ -256,21 +256,23 @@ test('no page scrolls sideways', async ({ page }) => {
   }
 });
 
-test('every taskbar key is fully on screen and none overlap', async ({ page }) => {
+async function expectTaskbarFits(page: Page, keys: number): Promise<void> {
   await page.goto('/');
   await expect(page.locator('html')).toHaveAttribute('data-scroll', /deck|plain/);
   const viewport = page.viewportSize()!;
-  const boxes = await page.locator('nav[aria-label="Pages"] .key').evaluateAll((keys) =>
-    keys.map((k) => {
-      const r = k.getBoundingClientRect();
-      return {
-        name: k.getAttribute('aria-label') ?? k.textContent?.trim() ?? '',
-        left: r.left,
-        right: r.right,
-      };
-    }),
+  const boxes = await page.locator('nav[aria-label="Pages"] .key').evaluateAll((all) =>
+    all
+      .filter((k) => k.getClientRects().length > 0)
+      .map((k) => {
+        const r = k.getBoundingClientRect();
+        return {
+          name: k.getAttribute('aria-label') ?? k.textContent?.trim() ?? '',
+          left: r.left,
+          right: r.right,
+        };
+      }),
   );
-  expect(boxes).toHaveLength(9); // six tabs, two step keys, the Deck switch
+  expect(boxes).toHaveLength(keys);
   for (const b of boxes) {
     expect(b.left, b.name).toBeGreaterThanOrEqual(0);
     expect(b.right, b.name).toBeLessThanOrEqual(viewport.width);
@@ -280,6 +282,23 @@ test('every taskbar key is fully on screen and none overlap', async ({ page }) =
       boxes[n]!.left,
       `${boxes[n]!.name} overlaps ${boxes[n - 1]!.name}`,
     ).toBeGreaterThanOrEqual(boxes[n - 1]!.right);
+  }
+}
+
+test('every taskbar key is fully on screen and none overlap', async ({ page, isMobile }) => {
+  // Six tabs, two step keys and the Deck switch, plus the Motion switch where the name moves.
+  await expectTaskbarFits(page, isMobile ? 9 : 10);
+});
+
+test('the taskbar fits at laptop widths, either side of each label breakpoint', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'Laptop widths only.');
+  // 1093px is a 1366px laptop at 125% zoom. Labels change at 1152px and 1360px (Taskbar.astro).
+  for (const width of [1024, 1093, 1151, 1152, 1280, 1359, 1360, 1440]) {
+    await page.setViewportSize({ width, height: 768 });
+    await test.step(`${width}px`, () => expectTaskbarFits(page, 10));
   }
 });
 
@@ -298,28 +317,32 @@ test('every in-page link points at an element on the page', async ({ page }) => 
 test.describe('motion', () => {
   test.skip(({ isMobile }) => isMobile, 'The name only moves on wide screens, where it is large.');
 
-  test('the name moves, and Pause motion stops it and is remembered', async ({ page }) => {
+  test('the name moves, and the Motion key stops it and is remembered', async ({ page }) => {
     await page.goto('/');
     const html = page.locator('html');
     const name = page.locator('.hero__name');
+    const key = page.getByRole('button', { name: 'Motion', exact: true });
     await expect(html).toHaveAttribute('data-motion', 'on');
+    await expect(key).toHaveAttribute('aria-pressed', 'true');
+    await expect(key).toContainText('On');
     expect(await name.evaluate((el) => getComputedStyle(el).animationName)).toBe('name-depth');
 
-    const pause = page.getByRole('button', { name: 'Pause motion' });
-    await pause.click();
+    await key.click();
     await expect(html).toHaveAttribute('data-motion', 'paused');
-    await expect(pause).toHaveAttribute('aria-pressed', 'true');
+    await expect(key).toHaveAttribute('aria-pressed', 'false');
+    await expect(key).toContainText('Off');
     expect(await name.evaluate((el) => getComputedStyle(el).animationName)).toBe('none');
 
     await page.reload();
     await expect(html).toHaveAttribute('data-motion', 'paused');
+    await expect(key).toContainText('Off');
   });
 
-  test('with reduced motion the name is still and there is no pause button', async ({ page }) => {
+  test('with reduced motion the name is still and there is no Motion key', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
     await expect(page.locator('html')).not.toHaveAttribute('data-motion', /.*/);
-    await expect(page.getByRole('button', { name: 'Pause motion' })).toBeHidden();
+    await expect(page.getByRole('button', { name: 'Motion', exact: true })).toBeHidden();
   });
 
   test('a page rises in as it scrolls into view, but not on first paint', async ({ page }) => {
@@ -332,7 +355,7 @@ test.describe('motion', () => {
 
 test.describe('motion without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
-  test('the name is still and the pause button is not shown', async ({ page }) => {
+  test('the name is still and the Motion key is not shown', async ({ page }) => {
     await page.goto('/');
     expect(
       await page.locator('.hero__name').evaluate((el) => getComputedStyle(el).animationName),

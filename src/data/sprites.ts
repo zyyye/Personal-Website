@@ -100,6 +100,17 @@ export const CONTROL_ICONS = {
     '########',
     '........',
   ],
+  // Two offset squares: the name's block shadow, for the Motion key.
+  motion: [
+    '#####...',
+    '#...#...',
+    '#...###.',
+    '#...#.#.',
+    '#####.#.',
+    '..#...#.',
+    '..#####.',
+    '........',
+  ],
 } satisfies Record<string, PixelGrid>;
 
 /**

@@ -3,13 +3,15 @@
  *
  * 1. The name's block shadow steps deeper and back in a loop (chosen by Leo, 19 Nov 2026). A loop
  *    longer than five seconds needs a way to pause it (WCAG 2.2.2), so it runs only when this
- *    script can also show the Pause motion button: never without JavaScript, never with reduced
+ *    script can also show the taskbar's Motion key: never without JavaScript, never with reduced
  *    motion, and only on wide screens, where the name is large. The choice is remembered.
+ *    The key is pressed while the name moves, like the Deck key while deck mode is on.
  * 2. Each page's content rises in over 280 ms as it scrolls into view (budget: 200 to 300 ms).
  *    Content is visible by default; the class only ever adds an entrance, never hides anything.
  */
 const root = document.documentElement;
 const toggle = document.querySelector<HTMLButtonElement>('[data-motion-toggle]');
+const toggleState = toggle?.querySelector<HTMLElement>('[data-motion-state]') ?? null;
 const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
 const wide = window.matchMedia('(min-width: 64rem)');
 const STORAGE_KEY = 'name-motion';
@@ -42,8 +44,9 @@ function apply(): void {
   root.dataset.motion = paused ? 'paused' : 'on';
   if (toggle) {
     toggle.hidden = false;
-    toggle.setAttribute('aria-pressed', String(paused));
+    toggle.setAttribute('aria-pressed', String(!paused));
   }
+  if (toggleState) toggleState.textContent = paused ? 'Off' : 'On';
 }
 
 toggle?.addEventListener('click', () => {
