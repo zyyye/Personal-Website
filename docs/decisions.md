@@ -172,3 +172,9 @@ The About slide renders about 1,130 to 1,220 px tall on 360x640 and 390x844 phon
   - Below 85rem: the Deck and Motion switches show icons only, in mint when on.
   - Below 72rem (1152 px): icons only (was 56rem).
   - A sweep from 360 to 1600 px in 8 px steps found no overflow. CI checks 1024, 1093, 1151, 1152, 1280, 1359, 1360 and 1440 px, plus the phone.
+
+## 2026-11-30: IBM certificate image (requested by Leo)
+
+- `ibm-data-science` now shows its certificate beside the text, as Orbital and Hugging Face do. The image was rendered from Leo's PDF (Coursera, dated 9 Feb 2024, matching the entry's Feb 2024) to `public/images/ibm-data-science-certificate.webp`: 1200 × 927 px, WebP quality 80, 87 KB. The original PDF is not committed.
+- `credentialUrl` is the verification link printed on the certificate and taken from the PDF's link annotation: `https://coursera.org/verify/professional-cert/AV48MFQN68QC`. It gives the page its "View the credential" button, which the certificate's height is aligned to.
+- No summary was added; that stays in Leo's own words.

@@ -125,7 +125,7 @@ test('GAIA agent: pipeline on the deck page and a link to the capstone code', as
   ).toHaveAttribute('href', '#gaia-agent');
 });
 
-for (const id of ['orbital-gemini', 'hf-agentic-ai-course']) {
+for (const id of ['orbital-gemini', 'hf-agentic-ai-course', 'ibm-data-science']) {
   test(`${id}: certificate sits beside the text, from the title letters to the buttons`, async ({
     page,
   }, testInfo) => {
