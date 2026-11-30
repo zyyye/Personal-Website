@@ -86,8 +86,8 @@ The About slide renders about 1,130 to 1,220 px tall on 360x640 and 390x844 phon
 - **Achievements** are learning entries of kind certificate or course; exchange courses stay on the About page. An achievement page shows only real content (no placeholder is ever published): Leo adds `summary` and `credentialUrl`.
 - **Charts:** a project's bar chart is its results marked `highlight: true`; the content check requires one shared metric on a 0 to 1 scale and at most six bars.
 - **Position in a group** ("Achievements 2 of 3") is rendered on the page at build time rather than in the taskbar: always correct, no JavaScript, and it keeps the taskbar within 360 px.
-- **Motion exception to plan section 3A, rule 5 (no loops by default):** Leo chose a moving name. It runs only while the script shows a Pause motion button (WCAG 2.2.2), never without JavaScript or with reduced motion, and only at 64rem and wider.
-- **Narrow screens:** taskbar keys show icons only below 56rem (names kept for assistive technology); the mascot is hidden below 30rem.
+- **Motion exception to plan section 3A, rule 5 (no loops by default):** Leo chose a moving name. It runs only while the script shows a pause control (WCAG 2.2.2), never without JavaScript or with reduced motion, and only at 64rem and wider. Since 30 Nov 2026 the control is the taskbar's Motion key, not a Pause motion button on the home page.
+- **Narrow screens:** taskbar keys show icons only below 56rem (names kept for assistive technology); the mascot is hidden below 30rem. Superseded on 30 Nov 2026: see below.
 
 ## 2026-11-20: Content update after LogicLens v2 (decided by Leo)
 
@@ -162,3 +162,13 @@ The About slide renders about 1,130 to 1,220 px tall on 360x640 and 390x844 phon
   - It is placed first among projects (order 2); the others moved down one.
 - **Home:** new focus chip "Agentic RAG".
 - **Achievement images:** a landscape certificate could squeeze the text column, so the image width is capped at 35vw (`--image-ratio` set inline). With the cap, the certificate lines up exactly from 1280 px up. At 1024 px it ends a little above the buttons.
+
+## 2026-11-30: GitHub button and Motion key (decided by Leo)
+
+- **Home actions:** the Pause motion button is gone. In its place is a GitHub button styled like LinkedIn, linking to `https://github.com/zyyye`. `profile.github` is now set, so GitHub also shows on the Contact page and in the page's `sameAs` data.
+- **Motion key:** the name still loops, so WCAG 2.2.2 still needs a pause control. Leo chose a taskbar key over stopping the loop after 5 s or removing it. The key sits after Deck, uses the same convention (pressed and "On" while the name moves), is remembered, and is hidden wherever the name does not move (below 64rem, reduced motion, no JavaScript).
+- **Taskbar labels, measured (fixes an existing overflow):** before this change the taskbar already overflowed between about 900 and 1150 px (106 px short at 1024 px, 45 px at 1100 px), so keys overlapped. The tests only checked 1280 and 360 px. That range includes a 1366 px laptop at 125% zoom (about 1093 px). Labels now give way in measured steps:
+  - 85rem (1360 px) and wider: every key labelled.
+  - Below 85rem: the Deck and Motion switches show icons only, in mint when on.
+  - Below 72rem (1152 px): icons only (was 56rem).
+  - A sweep from 360 to 1600 px in 8 px steps found no overflow. CI checks 1024, 1093, 1151, 1152, 1280, 1359, 1360 and 1440 px, plus the phone.

@@ -72,6 +72,14 @@ const pageLinks = [
           Off
         </span>
       </button>
+      {/* Pauses the name's looping animation (WCAG 2.2.2); src/scripts/motion.ts shows it. */}
+      <button type="button" class="key key--mode" data-motion-toggle aria-pressed="true" hidden>
+        <PixelIcon grid={CONTROL_ICONS.motion} />
+        <span class="key__label">Motion</span>
+        <span class="key__state" data-motion-state aria-hidden="true">
+          On
+        </span>
+      </button>
     </div>
   )}
 </nav>
@@ -160,8 +168,28 @@ const pageLinks = [
     color: var(--color-accent);
   }
 
-  /* Narrow screens: icons only (names stay for assistive technology), then no mascot. */
-  @media (max-width: 56rem) {
+  /*
+   * Labels give way as the screen narrows (names stay for assistive technology). Breakpoints are
+   * measured, and the e2e sweep checks widths from 360px to 1600px:
+   * - below 85rem (1360px) the Deck and Motion switches show icons only, lit when on;
+   * - below 72rem (1152px) every key shows its icon only;
+   * - below 30rem the mascot goes too.
+   */
+  @media (max-width: 84.99rem) {
+    .key--mode .key__label,
+    .key--mode .key__state {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+      white-space: nowrap;
+    }
+    .key--mode[aria-pressed='true'] {
+      color: var(--color-accent);
+    }
+  }
+  @media (max-width: 71.99rem) {
     .key__label,
     .key__state {
       position: absolute;
@@ -183,7 +211,7 @@ const pageLinks = [
     }
   }
 
-  /* Without JavaScript the step keys and the Deck switch do nothing, so hide them. */
+  /* Without JavaScript the step keys and the Deck and Motion switches do nothing, so hide them. */
   :global(html:not([data-scroll])) [data-needs-script] {
     display: none;
   }
