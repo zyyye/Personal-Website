@@ -15,6 +15,7 @@ const SLIDE_IDS = [
   'airline-tweets',
   'pollux',
   'hf-agentic-ai-course',
+  'nus-malay-elementary',
   'orbital-gemini',
   'ibm-data-science',
   'contact',
@@ -47,7 +48,7 @@ test('home serves one page per item and one taskbar key per group', async ({ pag
     'About',
     'Internship (1)',
     'Projects (4)',
-    'Achievements (3)',
+    'Achievements (4)',
     'Contact',
   ]);
 });
@@ -123,7 +124,7 @@ test.describe('deck behaviour on screens where every slide fits', () => {
       'aria-current',
       'true',
     );
-    await expect(page.locator('#orbital-gemini')).toContainText('Achievements 2 of 3');
+    await expect(page.locator('#orbital-gemini')).toContainText('Achievements 3 of 4');
   });
 
   test('the step keys move one page down and up', async ({ page }) => {
